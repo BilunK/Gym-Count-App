@@ -2,8 +2,7 @@
 
 App de Android para llevar el control de tus entrenamientos de gimnasio: planificas tu rutina de lunes a domingo, vas contando series durante el entreno, apuntas cómo te has sentido y sigues tu progreso. Todo es sencillo, rápido de usar con una mano y **se guarda solo en tu móvil**.
 
-<img width="2180" height="1676" alt="Sin título" src="https://github.com/user-attachments/assets/5ed85fad-d89c-427a-92c3-7af873f3a67c" />
-
+> Hecho por Miguel Palarea García
 
 ## Qué aporta
 
@@ -39,13 +38,17 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
 - **Mantén pulsado** un ejercicio para seleccionarlo, toca otros para añadirlos y bórralos con la papelera (con confirmación).
 
 ### Historial
+- Las semanas se separan con una línea que indica los días entrenados y un emoji con la media de cómo te sentiste esa semana.
+- El icono del calendario (arriba a la derecha) muestra los días completados y lleva a cada uno de ellos.
 - Lista de los días que has completado, del más reciente al más antiguo.
 - Para cada día: cómo te sentiste, series hechas sobre el total, ejercicios realizados y tu nota si la escribiste.
 - Tocar un día lo abre en Entrenamiento.
 
 ### Marcas
+- Se pasa de carpeta en carpeta deslizando el dedo a izquierda o derecha.
+- Cada tarjeta muestra el valor actual, la marca anterior y cuánto has progresado. Dentro de la tarjeta, en *Opciones avanzadas*, puedes añadir **marcas extra** del mismo ejercicio (por ejemplo, la marca de un torneo), con su nombre y su historial. Se ven en una lengüeta del color del tema bajo la tarjeta, y solo aparece si has añadido alguna.
 - Carpetas por músculo, que se deslizan con el dedo (en el mismo orden que tengas en los ajustes).
-- Cada ejercicio guarda un **peso (kg)** o un **tiempo (min)**, y muestra tu marca actual comparada con la anterior (↑ ↓ =).
+- Cada ejercicio guarda su valor en la unidad que elijas (**kg**, **min**, etc.), y muestra tu marca actual comparada con la anterior (↑ ↓ =).
 - Al tocar un ejercicio ves su **historial de marcas**, puedes añadir una nueva, cambiarle el nombre y borrar cualquiera individualmente.
 - **Mantén pulsado** para seleccionar varios: puedes moverlos a otra carpeta o borrarlos con la papelera (con confirmación). Sin soltar, arrastra una tarjeta para reordenarla.
 - Si borras un músculo, sus ejercicios pasan automáticamente a **Sin categoría**, una carpeta que solo aparece cuando tiene contenido.
@@ -66,7 +69,7 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
 - **Tamaño de letra:** cuatro pasos, con un límite máximo para que nada se descuadre.
 - **Opciones avanzadas:**
   - Músculos: renombrar, añadir, borrar, reordenar arrastrando el icono ≡ y elegir la imagen que sale de fondo en Entrenamiento. De base vienen pecho, espalda, pierna, hombro, bíceps, tríceps, core, glúteo, cardio, antebrazo y gemelo.
-  - Unidades de medida: *reps* y *min* de base; puedes añadir, renombrar, borrar y reordenar arrastrando.
+  - Unidades de medida: *reps*, *min* y *kg* de base; puedes añadir, renombrar, borrar y reordenar arrastrando. Las unidades también son las que eliges para las marcas.
   - Exportar e importar una copia de todos tus datos en un archivo `.txt`.
   - Borrar todos los datos (botón rojo con doble confirmación) para dejar la app de fábrica.
 
@@ -104,5 +107,30 @@ Español, inglés, francés, alemán, portugués e italiano. La app usa el idiom
 ├── package.json                   Dependencias
 └── .github/workflows/android.yml  Compilación automática del APK
 ```
+
+## Compilar el APK
+
+**Con GitHub (sin instalar nada):**
+1. Sube estos archivos a un repositorio de tu cuenta.
+2. En **Settings → Secrets and variables → Actions** crea un secreto llamado `FIRMA_CLAVE` con una contraseña larga y guárdala en un lugar seguro. Protege la clave de firma de la app, que se genera sola en la primera compilación y se guarda cifrada en `firma/keystore.enc`.
+3. Entra en **Actions → Compilar APK → Run workflow**. Tarda unos 5–10 minutos.
+4. El APK queda en **Releases** (y también como *artifact* de la ejecución).
+
+**En tu ordenador** (necesitas Node 22, Java 21 y el SDK de Android):
+```bash
+npm install
+npx cap add android
+cp -r icono/res/. android/app/src/main/res/
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+El archivo resultante está en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Limitaciones
+
+- Es un APK de depuración, pensado para uso personal. Para publicarla en la Play Store haría falta una versión firmada (AAB).
+- Solo Android. No hay versión para iPhone.
+
+---
 
 Hecho por **Miguel Palarea García**
