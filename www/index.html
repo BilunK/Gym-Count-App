@@ -128,7 +128,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cbtn .ci svg{width:20px;height:20px;fill:none;stroke:var(--on);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cbtn .cl{flex:1;font-weight:600}
 .cbtn .cc{flex:none;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#hcal{position:sticky;top:calc(var(--hh,60px) + var(--safe-area-inset-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) + 8px);z-index:8}</style>
+#hcal{position:sticky;top:calc(var(--hh,60px) + var(--safe-area-inset-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) + 8px);z-index:8}
+.mvn{font-size:max(calc(14px*var(--fs)),calc(44px*var(--fs)*var(--k,1)))}
+.mvu{font-size:max(calc(11px*var(--fs)),calc(22px*var(--fs)*var(--k,1)))}
+.mp{font-size:max(calc(10px*var(--fs)),calc(15px*var(--fs)*var(--k,1)))}
+.mg2{white-space:nowrap;font-size:max(calc(11px*var(--fs)),calc(16px*var(--fs)*var(--k,1)))}
+.mc .mf,.xt{overflow:hidden}
+.xr .xv{font-size:max(calc(12px*var(--fs)),calc(20px*var(--fs)*var(--k,1)))}
+.xr .xp{font-size:max(calc(10px*var(--fs)),calc(15px*var(--fs)*var(--k,1)))}
+.xr b{min-width:4em}
+
+.mg2 span,.mp,.xp{flex-shrink:0}
+.mr.cl>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr.cl .mp,.xr.cl .xp,.mg2.cl span{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.xr.cl b{min-width:2em}
+</style>
 </head>
 <body>
 <header>
@@ -398,7 +412,7 @@ function rMarks(){
   lastF=fold;
   rBar();
   const L=S.marks.filter(m=>mf(m)===fold);
-  $('mg').innerHTML=L.length?L.map(markCard).join(''):`<p class='empty' style='grid-column:1/-1'>${D.em}</p>`;
+  $('mg').innerHTML=L.length?L.map(markCard).join(''):`<p class='empty' style='grid-column:1/-1'>${D.em}</p>`;fitAll($('mg'));
 }
 $('mb').onchange=e=>{const v=e.target.value;if(!sel.size||!v)return;S.marks.forEach(m=>{if(sel.has(m.id))m.muscle=v});sel.clear();save();rMarks()};
 $('mf').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){$('mf').scrollLeft+=e.deltaY;e.preventDefault()}};
@@ -575,7 +589,7 @@ const AU="<svg viewBox='0 0 24 24'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg>"
 function markCard(m){
   const h=m.hist,v=fv(m),p=h.length>1?h[h.length-2].v:null,u=esc(uname(m.type)),ex=m.ex||[];let pg='';
   if(p!=null){const d=v-p,t=(d>0?'+':d<0?'−':'')+fnum(Math.abs(d))+' '+uname(m.type);
-    pg=d>0?`<div class='mg2 up'>${AU}${esc(D.pu.replace('{d}',t))}</div>`:d<0?`<div class='mg2 dn'>${AD}${esc(D.pdn.replace('{d}',t))}</div>`:`<div class='mg2'>${AE}${D.pe}</div>`}
+    pg=d>0?`<div class='mg2 up'>${AU}<span>${esc(D.pu.replace('{d}',t))}</span></div>`:d<0?`<div class='mg2 dn'>${AD}<span>${esc(D.pdn.replace('{d}',t))}</span></div>`:`<div class='mg2'>${AE}<span>${D.pe}</span></div>`}
   const tab=ex.length?`<div class='xt'>${ex.map(x=>{const q=x.hist.length>1?x.hist[x.hist.length-2].v:null;return `<div class='xr'><b>${esc(x.name)||'—'}</b><span class='xv'>${fmtv(fv(x),m.type)}</span>${q!=null?`<span class='xp'><i>${D.pr}:</i> ${fmtv(q,m.type)}</span>`:''}</div>`}).join('')}</div>`:'';
   return `<div class='mc${sel.has(m.id)?' sel':''}' data-id='${m.id}'><div class='mf'><b>${esc(m.name)}</b><div class='mr'><span>${v==null?"<span class='mvn'>—</span>":`<span class='mvn'>${fnum(v)}</span><span class='mvu'>${u}</span>`}</span>${p!=null?`<span class='mp'><i>${D.pr}:</i> ${fmtv(p,m.type)}</span>`:''}</div>${pg}</div>${tab}</div>`}
 function detail(id){
@@ -608,6 +622,10 @@ $('goto').onclick=()=>{calCtx='t';cmo=new Date(cur.getFullYear(),cur.getMonth(),
 $('hl').insertAdjacentHTML('beforebegin',`<button class='cbtn' id='hcal'><span class='ci'><svg viewBox='0 0 24 24'><rect x='3.5' y='5' width='17' height='15' rx='3'/><path d='M3.5 10h17M8 3v4M16 3v4'/></svg></span><span class='cl'>${D.cal}</span><svg class='cc' viewBox='0 0 24 24'><path d='M9 6l6 6-6 6'/></svg></button>`);
 $('hcal').onclick=()=>{calCtx='h';const ks=Object.keys(S.days).sort(),l=ks.length?new Date(ks[ks.length-1]+'T12:00:00'):new Date();cmo=new Date(l.getFullYear(),l.getMonth(),1);rCal()};
 const hdr=document.querySelector('header'),hh=()=>document.documentElement.style.setProperty('--hh',hdr.getBoundingClientRect().height+'px');hh();if(window.ResizeObserver)new ResizeObserver(hh).observe(hdr);addEventListener('resize',hh);
+
+function fit(box,min){box.classList.remove('cl');box.style.setProperty('--k',1);let k=1;for(let i=0;i<8&&box.scrollWidth>box.clientWidth+0.5&&k>min;i++){k=Math.max(min,k*box.clientWidth/box.scrollWidth*.97);box.style.setProperty('--k',k.toFixed(3))}if(box.scrollWidth>box.clientWidth+0.5)box.classList.add('cl')}
+function fitAll(r){r.querySelectorAll('.mr,.mg2,.xr').forEach(b=>fit(b,.25))}
+if(window.ResizeObserver)new ResizeObserver(()=>fitAll($('mg'))).observe($('mg'));
 lang();theme();show('today');
 </script>
 </body>
