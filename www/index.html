@@ -142,6 +142,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mr.cl>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mr.cl .mp,.xr.cl .xp,.mg2.cl span{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .xr.cl b{min-width:2em}
+
+.xr b{flex:0 0 auto;min-width:0;max-width:55%}
+.xr.cl b{flex-shrink:1;min-width:2em}
+#edit{position:relative}#edit.has::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 0 2px var(--bar)}#edit:disabled{opacity:.35}
+.eh{color:var(--mute);margin:0 0 12px;font-size:calc(14px*var(--fs))}
+.de{text-align:left;margin-bottom:4px}.de .ex{background:color-mix(in srgb,var(--fill) 55%,transparent);box-shadow:none}.de .ex .f{background:var(--card)}
 </style>
 </head>
 <body>
@@ -207,7 +213,7 @@ const MO=[{e:'😣',t:'Horrible',c:'#ff3b30'},{e:'🙁',t:'Mal',c:'#ff9500'},{e:
 const dn=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))/864e5;
 const dk=n=>new Date(n*864e5).toISOString().slice(0,10);
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const unpack=o=>({_mig:!(o.v>=4),mus:o.mus,units:o.units,routine:o.routine,log:{},
+const unpack=o=>({_mig:!(o.v>=4),mus:o.mus,units:o.units,routine:o.routine,over:Object.fromEntries(Object.entries(o.over||{}).map(([n,v])=>[dk(+n),v])),log:{},
   days:Object.fromEntries((o.days||[]).map(([n,m,t,it])=>[dk(n),{mood:m,note:t||'',ex:it.map(([i,...d])=>{const f=o.defs[i];return{n:f[0],m:f[1],u:f[2],s:f[3],r:f[4],d}})}])),
   marks:(o.marks||[]).map(([id,name,type,muscle,h,ex])=>({id,name,type:({w:'u2',t:'u1'})[type]||type,muscle,hist:h.map(([n,v])=>({d:dk(n),v})),ex:(ex||[]).map(([i,nm,hh])=>({id:i,name:nm,hist:hh.map(([n,v])=>({d:dk(n),v}))}))}))});
 const unlog=o=>Object.fromEntries(Object.entries(o||{}).map(([n,v])=>[dk(+n),Object.fromEntries(Object.entries(v).map(([i,x])=>[i,{done:x}]))]));
@@ -220,7 +226,7 @@ let S=(()=>{let x=null;const a=ld('gc:data'),o=ld('gymcount:v1');
   {id:uid(),name:'Core',muscle:'d6',sets:4,reps:15}]},log:{},days:{}}})();
 Object.assign(S,ld('gc:ui')||{});S.days=S.days||{};S.log=S.log||{};S.theme=S.theme||'auto';S.ac=S.ac||'blue';S.fs=S.fs||1;
 const pack=()=>{const defs=[],ix={},P=o=>{const t=[o.n,o.m,o.u,o.s,o.r],j=JSON.stringify(t);if(!(j in ix)){ix[j]=defs.length;defs.push(t)}return ix[j]};
-  return{v:4,mus:S.mus,units:S.units,routine:S.routine,
+  return{v:4,mus:S.mus,units:S.units,routine:S.routine,over:Object.keys(S.over).length?Object.fromEntries(Object.entries(S.over).map(([k,v])=>[dn(k),v])):undefined,
     days:Object.keys(S.days).sort().map(k=>{const d=S.days[k];return[dn(k),d.mood,d.note||0,d.ex.map(o=>[P(o),...o.d])]}),
     defs,marks:S.marks.map(m=>{const r=[m.id,m.name,m.type,m.muscle,m.hist.map(h=>[dn(h.d),h.v])];if(m.ex&&m.ex.length)r.push(m.ex.map(x=>[x.id,x.name,x.hist.map(h=>[dn(h.d),h.v])]));return r})}};
 const packLog=()=>{const o={};for(const k in S.log){const e={};for(const i in S.log[k]){const v=S.log[k][i].done;if(v>0)e[i]=v}if(Object.keys(e).length)o[dn(k)]=e}return o};
@@ -250,7 +256,7 @@ let rd=wd(cur),pulse=null;
 $('prev').onclick=()=>{cur.setDate(cur.getDate()-1);today()};
 $('next').onclick=()=>{cur.setDate(cur.getDate()+1);today()};
 
-$('edit').onclick=()=>{rd=wd(cur);show('routine')};
+
 $('gear').onclick=()=>show('settings');
 $('menu').onclick=()=>$('nav').classList.toggle('open');
 $('nav').onclick=ev=>{const b=ev.target.closest('[data-v]');if(b)show(b.dataset.v)};
@@ -299,17 +305,17 @@ function look(){const r=document.documentElement;r.setAttribute('data-ac',S.ac);
 function lang(){
   document.documentElement.lang=K;
   [['#nav [data-v=today]','td'],['#nav [data-v=routine]','rt'],['#nav [data-v=hist]','hs'],['#nav [data-v=progress]','pg'],['#routine h2','rt'],['#hist h2','hs'],['#progress h2','pg'],['#settings h2','st'],['#settings .lbl','ap'],['#tseg [data-t=auto]','sy'],['#tseg [data-t=light]','li'],['#tseg [data-t=dark]','da'],['#add','add'],['#lc','co'],['#lz','sz'],['#st','hf'],['#unc','uc'],['#cancel','ca']].forEach(([s,k])=>{document.querySelector(s).textContent=D[k]});
-  $('gear').setAttribute('aria-label',D.st);$('edit').setAttribute('aria-label',D.rt);
+  $('gear').setAttribute('aria-label',D.st);$('edit').setAttribute('aria-label',D.ed);
   ['menu','prev','next'].forEach(i=>$(i).removeAttribute('aria-label'));$('goto').removeAttribute('title');
 }
 
-const ES={nc:'Sin categoría',nx:'Ejercicios',am:'Cantidad',ut:'Unidad',nt:'Notas (opcional)',sv:'Guardar',dt:'Datos',xp:'Exportar copia (.txt)',ip:'Importar copia (.txt)',av:'Opciones avanzadas',mg2:'Músculos',ma:'Añadir músculo',un2:'Unidades de medida',ua:'Añadir unidad',rst:'Borrar todos los datos',rq:'¿Borrar todos los datos?',rx:'Se borrarán la rutina, el historial, las marcas y los ajustes.',rs2:'¿Seguro del todo?',rx2:'No se puede deshacer y la app quedará de fábrica.',bd:'Borrar',iq:'¿Importar copia?',ix:'Esto reemplazará todos tus datos actuales.',ie:'El archivo no es válido.',ik:'Importar',mk:'Marcas',nw:'Nuevo ejercicio',wt:'Peso',tm:'Tiempo',fl:'Carpeta',vl:'Valor actual (opcional)',nm:'Nombre',ty:'Tipo',up:'Nueva marca',hp:'Historial de marcas',dq:'¿Eliminar {n} ejercicio(s)?',dx:'También se borrarán sus marcas.',sl:'{n} seleccionado(s)',em:'No hay ejercicios en esta carpeta. Pulsa + para añadir uno.',cl2:'Cerrar',bf:'antes',mv:'Mover a…',gd:'Guía',gh:'Cómo hacerlo',gp:'Cómo progresar',gn:'La guía solo incluye los músculos predefinidos.',dr:'Se quitarán de la rutina de este día.',pk:'Imagen del músculo',wk:'Semana',d1:'1 día',dn:'{n} días',pr:'Anterior',pu:'{d} de progreso',pdn:'{d} respecto a la anterior',pe:'Sin cambios',xa:'Añadir marca adicional',mx:'Marcas adicionales',cal:'Calendario'};
-const EN={nc:'Uncategorized',nx:'Exercises',am:'Amount',ut:'Unit',nt:'Notes (optional)',sv:'Save',dt:'Data',xp:'Export backup (.txt)',ip:'Import backup (.txt)',av:'Advanced options',mg2:'Muscles',ma:'Add muscle',un2:'Units',ua:'Add unit',rst:'Delete all data',rq:'Delete all data?',rx:'Your routine, history, records and settings will be erased.',rs2:'Are you absolutely sure?',rx2:'This cannot be undone and the app will be reset to factory state.',bd:'Delete',iq:'Import backup?',ix:'This will replace all your current data.',ie:'The file is not valid.',ik:'Import',mk:'Records',nw:'New exercise',wt:'Weight',tm:'Time',fl:'Folder',vl:'Current value (optional)',nm:'Name',ty:'Type',up:'New record',hp:'Record history',dq:'Delete {n} exercise(s)?',dx:'Their records will be deleted too.',sl:'{n} selected',em:'No exercises in this folder. Tap + to add one.',cl2:'Close',bf:'before',mv:'Move to…',gd:'Guide',gh:'How to do it',gp:'How to progress',gn:'The guide only covers the default muscles.',dr:'They will be removed from this day’s routine.',pk:'Muscle image',wk:'Week',d1:'1 day',dn:'{n} days',pr:'Previous',pu:'{d} progress',pdn:'{d} vs previous',pe:'No change',xa:'Add additional record',mx:'Additional records',cal:'Calendar'};
+const ES={nc:'Sin categoría',nx:'Ejercicios',am:'Cantidad',ut:'Unidad',nt:'Notas (opcional)',sv:'Guardar',dt:'Datos',xp:'Exportar copia (.txt)',ip:'Importar copia (.txt)',av:'Opciones avanzadas',mg2:'Músculos',ma:'Añadir músculo',un2:'Unidades de medida',ua:'Añadir unidad',rst:'Borrar todos los datos',rq:'¿Borrar todos los datos?',rx:'Se borrarán la rutina, el historial, las marcas y los ajustes.',rs2:'¿Seguro del todo?',rx2:'No se puede deshacer y la app quedará de fábrica.',bd:'Borrar',iq:'¿Importar copia?',ix:'Esto reemplazará todos tus datos actuales.',ie:'El archivo no es válido.',ik:'Importar',mk:'Marcas',nw:'Nuevo ejercicio',wt:'Peso',tm:'Tiempo',fl:'Carpeta',vl:'Valor actual (opcional)',nm:'Nombre',ty:'Tipo',up:'Nueva marca',hp:'Historial de marcas',dq:'¿Eliminar {n} ejercicio(s)?',dx:'También se borrarán sus marcas.',sl:'{n} seleccionado(s)',em:'No hay ejercicios en esta carpeta. Pulsa + para añadir uno.',cl2:'Cerrar',bf:'antes',mv:'Mover a…',gd:'Guía',gh:'Cómo hacerlo',gp:'Cómo progresar',gn:'La guía solo incluye los músculos predefinidos.',dr:'Se quitarán de la rutina de este día.',pk:'Imagen del músculo',wk:'Semana',d1:'1 día',dn:'{n} días',pr:'Anterior',pu:'{d} de progreso',pdn:'{d} respecto a la anterior',pe:'Sin cambios',xa:'Añadir marca adicional',mx:'Marcas adicionales',cal:'Calendario',ed:'Editar este día',eh:'Los cambios solo afectan a este día; tu rutina semanal no se modifica.',rr:'Restaurar la rutina de la semana',fin:'Listo'};
+const EN={nc:'Uncategorized',nx:'Exercises',am:'Amount',ut:'Unit',nt:'Notes (optional)',sv:'Save',dt:'Data',xp:'Export backup (.txt)',ip:'Import backup (.txt)',av:'Advanced options',mg2:'Muscles',ma:'Add muscle',un2:'Units',ua:'Add unit',rst:'Delete all data',rq:'Delete all data?',rx:'Your routine, history, records and settings will be erased.',rs2:'Are you absolutely sure?',rx2:'This cannot be undone and the app will be reset to factory state.',bd:'Delete',iq:'Import backup?',ix:'This will replace all your current data.',ie:'The file is not valid.',ik:'Import',mk:'Records',nw:'New exercise',wt:'Weight',tm:'Time',fl:'Folder',vl:'Current value (optional)',nm:'Name',ty:'Type',up:'New record',hp:'Record history',dq:'Delete {n} exercise(s)?',dx:'Their records will be deleted too.',sl:'{n} selected',em:'No exercises in this folder. Tap + to add one.',cl2:'Close',bf:'before',mv:'Move to…',gd:'Guide',gh:'How to do it',gp:'How to progress',gn:'The guide only covers the default muscles.',dr:'They will be removed from this day’s routine.',pk:'Muscle image',wk:'Week',d1:'1 day',dn:'{n} days',pr:'Previous',pu:'{d} progress',pdn:'{d} vs previous',pe:'No change',xa:'Add additional record',mx:'Additional records',cal:'Calendar',ed:'Edit this day',eh:'Changes only affect this day; your weekly routine stays as it is.',rr:'Restore the weekly routine',fin:'Done'};
 const XM={es:['Antebrazo','Gemelos'],en:['Forearms','Calves'],fr:['Avant-bras','Mollets'],de:['Unterarme','Waden'],pt:['Antebraço','Panturrilha'],it:['Avambracci','Polpacci']};
 for(const l in XM){T[l].mus.push(...XM[l]);T[l].un=l==='de'?['Wdh.','Min.','kg']:l==='it'?['rip.','min','kg']:['reps','min','kg']}
 Object.assign(T.es,ES);Object.assign(T.en,EN);Object.assign(D,T.en,T[K]);
 S.mus=S.mus||Array.from({length:11},(_,i)=>({id:'d'+i,d:i,n:''}));
-S.units=S.units||[{id:'u0',d:0},{id:'u1',d:1},{id:'u2',d:2}];S.marks=S.marks||[];
+S.units=S.units||[{id:'u0',d:0},{id:'u1',d:1},{id:'u2',d:2}];S.marks=S.marks||[];S.over=S.over||{};
 if(S._mig){if(!S.units.some(u=>u.id==='u2'))S.units.push({id:'u2',d:2});delete S._mig;setTimeout(()=>save(),0)}
 S.marks.forEach(m=>{if(m.type==='w')m.type='u2';else if(m.type==='t')m.type='u1'});
 Object.values(S.routine).forEach(l=>l.forEach(e=>{if(typeof e.muscle==='number')e.muscle='d'+e.muscle;e.unit=e.unit||'u0';e.count=e.count||1}));
@@ -419,26 +425,26 @@ $('mf').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){$('mf').scrollLeft
 const BY={es:'Hecho por',en:'Made by',fr:'Fait par',de:'Gemacht von',pt:'Feito por',it:'Realizzato da'}[K];
 $('settings').insertAdjacentHTML('beforeend',`<p class='credit'>${BY}<br><b>Miguel Palarea García</b></p>`);
 
-const snap=()=>(S.routine[wd(cur)]||[]).map(e=>{const g=S.log[key(cur)]||{};return{n:bname(e),m:mname(e.muscle),u:uname(e.unit),s:e.sets,r:e.reps,d:insts([e]).map(x=>Math.min((g[x.k]||{}).done||0,e.sets))}});
+const snap=()=>dayR().map(e=>{const g=S.log[key(cur)]||{};return{n:bname(e),m:mname(e.muscle),u:uname(e.unit),s:e.sets,r:e.reps,d:insts([e]).map(x=>Math.min((g[x.k]||{}).done||0,e.sets))}});
 const btn=(k,d,n,h,ro)=>`<div class='pm${h?' h':''}'><button class='pb' data-a='p' data-id='${k}'${ro||d>=n?' disabled':''}>+<i></i></button><button class='pb' data-a='m' data-id='${k}'${ro||d<=0?' disabled':''}>−<i></i></button></div>`;
 function today(){
-  const k=key(cur),c=S.days[k],lg=S.log[k]||{},R=S.routine[wd(cur)]||[];
+  const k=key(cur),c=S.days[k],lg=S.log[k]||{},R=dayR();
   const C=c?c.ex.map(o=>({im:imgN(o.m),t:o.n,g:o.m,a:o.r+' '+o.u,n:o.s,d:o.d,k:o.d.map(()=>'')})):R.map(e=>{const I=insts([e]);return{im:imgId(e.muscle),t:bname(e),g:mname(e.muscle),a:e.reps+' '+uname(e.unit),n:e.sets,k:I.map(x=>x.k),d:I.map(x=>Math.min((lg[x.k]||{}).done||0,e.sets))}});
   $('date').textContent=fmt(cur);$('wd').textContent=DAYS[wd(cur)];$('cnt').textContent=C.reduce((a,o)=>a+o.d.length,0)+' '+D.ex;
   $('list').innerHTML=C.length?C.map(o=>{const one=o.d.length<2,ro=!!c;
     const body=o.d.map((d,i)=>one?`<div class='dots'>${dts(o.k[i],d,o.n)}</div>`:`<div class='rw'><span class='rn'>${i+1}</span><div class='dots'>${dts(o.k[i],d,o.n)}</div>${btn(o.k[i],d,o.n,1,ro)}</div>`).join('');
     return `<article class='card${o.d.every(d=>d>=o.n)?' full':''}'>${o.im?mb(o.im):''}<div class='top'><div><h3>${esc(o.t)}</h3><div class='meta'><span class='tag'>${esc(o.g)}</span><span class='am'>${esc(o.a)}</span></div></div>${one?btn(o.k[0],o.d[0],o.n,0,ro):''}</div>${body}</article>`}).join(''):`<p class='empty'>${D.fd}</p>`;
-  const b=$('comp');b.hidden=!(c||C.length);b.className='primary'+(c?' ok':'');b.textContent=c?MO[c.mood-1].e+' '+D.cm+' '+D.mo[c.mood-1]:D.cd;
+  const b=$('comp');$('edit').classList.toggle('has',!!S.over[k]);$('edit').disabled=!!c;b.hidden=!(c||C.length);b.className='primary'+(c?' ok':'');b.textContent=c?MO[c.mood-1].e+' '+D.cm+' '+D.mo[c.mood-1]:D.cd;
 }
 $('list').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
-  const x=insts(S.routine[wd(cur)]||[]).find(x=>x.k===b.dataset.id);if(!x)return;
+  const x=insts(dayR()).find(x=>x.k===b.dataset.id);if(!x)return;
   const lg=S.log[key(cur)]=S.log[key(cur)]||{},l=lg[x.k]=lg[x.k]||{done:0};l.done=Math.min(l.done||0,x.e.sets);
   if(b.dataset.a==='p'&&l.done<x.e.sets){l.done++;pulse={id:x.k,i:l.done-1}}
   if(b.dataset.a==='m')l.done=Math.max(0,l.done-1);
   saveLog();today();pulse=null};
 
 $('sv').onclick=()=>{const k=key(cur),o=S.days[k]||{ex:snap()};o.mood=pm;o.note=$('nt').value.trim();S.days[k]=o;delete S.log[k];save();saveLog();$('ov').hidden=true;today()};
-$('unc').onclick=()=>{const k=key(cur),c=S.days[k];if(c){const g=S.log[k]={},pool=c.ex.slice();(S.routine[wd(cur)]||[]).forEach(e=>{const t=[bname(e),mname(e.muscle),uname(e.unit),e.sets,e.reps].join('|'),j=pool.findIndex(o=>[o.n,o.m,o.u,o.s,o.r].join('|')===t);if(j<0)return;const o=pool.splice(j,1)[0];insts([e]).forEach((x,i)=>{if(o.d[i])g[x.k]={done:o.d[i]}})})}delete S.days[k];save();saveLog();$('ov').hidden=true;today()};
+$('unc').onclick=()=>{const k=key(cur),c=S.days[k];if(c){const g=S.log[k]={},pool=c.ex.slice();dayR().forEach(e=>{const t=[bname(e),mname(e.muscle),uname(e.unit),e.sets,e.reps].join('|'),j=pool.findIndex(o=>[o.n,o.m,o.u,o.s,o.r].join('|')===t);if(j<0)return;const o=pool.splice(j,1)[0];insts([e]).forEach((x,i)=>{if(o.d[i])g[x.k]={done:o.d[i]}})})}delete S.days[k];save();saveLog();$('ov').hidden=true;today()};
 $('fi').onchange=()=>{const f=$('fi').files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{let d;try{d=JSON.parse(r.result);if(d.app!=='gymcount'||!(d.days||(d.data&&d.data.routine)))throw 0}catch(e){alert(D.ie);return}
     ask(D.iq,D.ix,D.ik,()=>{_off=1;['gc:data','gc:log','gymcount:v1'].forEach(k=>localStorage.removeItem(k));
@@ -626,6 +632,25 @@ const hdr=document.querySelector('header'),hh=()=>document.documentElement.style
 function fit(box,min){box.classList.remove('cl');box.style.setProperty('--k',1);let k=1;for(let i=0;i<8&&box.scrollWidth>box.clientWidth+0.5&&k>min;i++){k=Math.max(min,k*box.clientWidth/box.scrollWidth*.97);box.style.setProperty('--k',k.toFixed(3))}if(box.scrollWidth>box.clientWidth+0.5)box.classList.add('cl')}
 function fitAll(r){r.querySelectorAll('.mr,.mg2,.xr').forEach(b=>fit(b,.25))}
 if(window.ResizeObserver)new ResizeObserver(()=>fitAll($('mg'))).observe($('mg'));
+
+const dayR=()=>S.over[key(cur)]||S.routine[wd(cur)]||[];
+const copyR=l=>l.map(e=>({...e}));
+const mopt=e=>S.mus.map(m=>`<option value='${m.id}'${m.id===e.muscle?' selected':''}>${esc(mn(m))}</option>`).join('')+(S.mus.some(m=>m.id===e.muscle)?'':`<option value='' selected>${D.nc}</option>`);
+const uopt=e=>S.units.map(u=>`<option value='${u.id}'${u.id===e.unit?' selected':''}>${esc(u.n||D.un[u.d])}</option>`).join('');
+let dW=null;
+function rDay(){
+  const k=dW.k,L=dW.l;
+  dlg(`<h3>${D.ed}</h3><p class='sd' style='margin-bottom:6px'>${fmt(cur)}, ${DAYS[wd(cur)]}</p><p class='eh'>${D.eh}</p><div class='de' id='de'>${L.map(e=>`<div class='ex' data-id='${e.id}'><div class='row1'><input class='nm' data-f='name' value='${esc(e.name)}' placeholder='${esc(mname(e.muscle))}'><button class='del' data-del='${e.id}'>×</button></div><div class='fs'><label style='grid-column:span 2'>${D.mu}<select class='f' data-f='muscle'>${mopt(e)}</select></label><label>${D.nx}<input class='f' type='number' inputmode='numeric' min='1' max='10' data-f='count' value='${e.count||1}'></label><label>${D.se}<input class='f' type='number' inputmode='numeric' min='1' max='20' data-f='sets' value='${e.sets}'></label><label>${D.am}<input class='f' type='number' inputmode='numeric' min='1' max='999' data-f='reps' value='${e.reps}'></label><label>${D.ut}<select class='f' data-f='unit'>${uopt(e)}</select></label></div></div>`).join('')||`<p class='empty'>${D.ne}</p>`}</div><button class='alt' id='dadd'>${D.add}</button>${S.over[k]?`<button class='alt' id='drst'>${D.rr}</button>`:''}<button class='primary' id='dok'>${D.fin}</button>`);
+  const cm=()=>{S.over[k]=dW.l;save();today()};
+  $('de').oninput=ev=>{const t=ev.target,row=t.closest('.ex');if(!row)return;const e=dW.l.find(x=>x.id===row.dataset.id);if(!e)return;const f=t.dataset.f;
+    e[f]=t.type==='number'?Math.max(1,Math.min(+t.max||99,+t.value||1)):t.value;
+    if(f==='muscle')row.querySelector('.nm').placeholder=mname(e.muscle);cm()};
+  $('de').onclick=ev=>{const b=ev.target.closest('[data-del]');if(!b)return;const id=b.dataset.del,g=S.log[k]||{};dW.l=dW.l.filter(x=>x.id!==id);Object.keys(g).forEach(q=>{if(q===id||q.startsWith(id+':'))delete g[q]});saveLog();cm();rDay()};
+  $('dadd').onclick=()=>{dW.l.push({id:uid(),name:'',muscle:S.mus[0]?S.mus[0].id:'',sets:4,reps:10,unit:S.units[0].id,count:1});cm();rDay();const n=document.querySelectorAll('#de .nm');n[n.length-1].focus()};
+  if($('drst'))$('drst').onclick=()=>{delete S.over[k];dW.l=copyR(S.routine[wd(cur)]||[]);save();today();rDay()};
+  $('dok').onclick=cls}
+function dayEd(){const k=key(cur);if(S.days[k])return;dW={k,l:S.over[k]||copyR(S.routine[wd(cur)]||[])};rDay()}
+$('edit').onclick=dayEd;
 lang();theme();show('today');
 </script>
 </body>

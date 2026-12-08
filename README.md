@@ -1,6 +1,8 @@
 # Gym Count
 
-App de Android para llevar el control de tus entrenamientos de gimnasio: planificas tu rutina de lunes a domingo, vas contando series durante el entreno, apuntas cómo te has sentido y sigues tu progreso. Todo es sencillo, rápido de usar con una mano y **se guarda solo en tu móvil**. 
+App de Android para llevar el control de tus entrenamientos de gimnasio: planificas tu rutina de lunes a domingo, vas contando series durante el entreno, apuntas cómo te has sentido y sigues tu progreso. Todo es sencillo, rápido de usar con una mano y **se guarda solo en tu móvil**.
+
+> Hecho por Miguel Palarea García
 
 ## Qué aporta
 
@@ -25,7 +27,7 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
 - Los **círculos son las series**. Con **+** cuentas una serie hecha y con **−** quitas la última.
 - Si un ejercicio tiene varias filas (por ejemplo, 3 ejercicios de pecho), salen en la misma tarjeta, numeradas 1, 2, 3.
 - Si dejas el nombre vacío en la rutina, se usa el nombre del músculo.
-- El **lápiz** te lleva a editar la rutina de ese día.
+- El **lápiz** abre un editor solo para ese día: puedes añadir o quitar músculos y cambiar series, repeticiones, unidad y número de ejercicios sin tocar tu rutina semanal. Un punto en el lápiz indica que ese día está personalizado, y un botón permite volver a la rutina de la semana. Los días completados no se pueden editar (hay que deshacer el día completado antes).
 - **Completar día:** un popup centrado te pide cómo te has sentido (*Horrible, Mal, Regular, Bien, Excelente*) y una nota opcional. Puedes cambiarlo o quitarlo después.
 - **Los días completados quedan congelados:** se guardan los ejercicios que hiciste ese día y no les afectan los cambios posteriores de la rutina. Solo se pueden modificar si deshaces el día completado desde ese mismo día.
 
@@ -37,14 +39,15 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
 
 ### Historial
 - Las semanas se separan con una línea que indica los días entrenados y un emoji con la media de cómo te sentiste esa semana.
-- El icono del calendario (arriba a la derecha) muestra los días completados y lleva a cada uno de ellos.
+- El botón *Calendario* se queda fijo arriba aunque desplaces la lista; muestra los días completados y lleva a cada uno de ellos.
+- Al mantener pulsado para seleccionar (en Mi rutina y en Marcas), la barra de acciones se queda fija arriba aunque desplaces la lista.
 - Lista de los días que has completado, del más reciente al más antiguo.
 - Para cada día: cómo te sentiste, series hechas sobre el total, ejercicios realizados y tu nota si la escribiste.
 - Tocar un día lo abre en Entrenamiento.
 
 ### Marcas
 - Se pasa de carpeta en carpeta deslizando el dedo a izquierda o derecha.
-- Cada tarjeta muestra el valor actual, la marca anterior y cuánto has progresado. Dentro de la tarjeta, en *Opciones avanzadas*, puedes añadir **marcas extra** del mismo ejercicio (por ejemplo, la marca de un torneo), con su nombre y su historial. Se ven en una lengüeta del color del tema bajo la tarjeta, y solo aparece si has añadido alguna.
+- Cada tarjeta muestra el valor actual, la marca anterior y cuánto has progresado. Dentro de la tarjeta, en el desplegable *Marcas adicionales*, puedes añadir **marcas adicionales** del mismo ejercicio (por ejemplo, la marca de un torneo), con su nombre y su historial. Se ven en una lengüeta del color del tema bajo la tarjeta, y solo aparece si has añadido alguna.
 - Carpetas por músculo, que se deslizan con el dedo (en el mismo orden que tengas en los ajustes).
 - Cada ejercicio guarda su valor en la unidad que elijas (**kg**, **min**, etc.), y muestra tu marca actual comparada con la anterior (↑ ↓ =).
 - Al tocar un ejercicio ves su **historial de marcas**, puedes añadir una nueva, cambiarle el nombre y borrar cualquiera individualmente.
@@ -89,6 +92,45 @@ Español, inglés, francés, alemán, portugués e italiano. La app usa el idiom
 - Los datos se guardan dentro de la app. Si la desinstalas o borras sus datos, se pierden; por eso existe la copia de seguridad en `.txt`.
 - La copia incluye rutina, historial, marcas, músculos y unidades. **No incluye la apariencia** (color, modo claro/oscuro, tamaño de letra), que se queda como la tengas en cada móvil.
 - El guardado es compacto: fechas como números, ejercicios repetidos guardados una sola vez y datos en listas sin nombres de campo. Ocupa unos 20 KB por cada año de entrenamiento (en torno a 90 bytes por día), así que años de historial caben de sobra.
+
+## Cómo está hecha
+
+- Toda la app es un único archivo, `www/index.html`, en HTML, CSS y JavaScript sin librerías.
+- Se empaqueta como app de Android con [Capacitor](https://capacitorjs.com/) 8 (plugins *Filesystem* y *Share* para exportar la copia).
+- La compilación del APK se hace en la nube con GitHub Actions (Node 22 y Java 21) y se publica en *Releases*.
+
+```
+.
+├── www/index.html                 La app completa
+├── icono/res/                     Iconos de Android
+├── firma/keystore.enc             Clave de firma cifrada (se crea sola)
+├── capacitor.config.json          Configuración de Capacitor
+├── package.json                   Dependencias
+└── .github/workflows/android.yml  Compilación automática del APK
+```
+
+## Compilar el APK
+
+**Con GitHub (sin instalar nada):**
+1. Sube estos archivos a un repositorio de tu cuenta.
+2. En **Settings → Secrets and variables → Actions** crea un secreto llamado `FIRMA_CLAVE` con una contraseña larga y guárdala en un lugar seguro. Protege la clave de firma de la app, que se genera sola en la primera compilación y se guarda cifrada en `firma/keystore.enc`.
+3. Entra en **Actions → Compilar APK → Run workflow**. Tarda unos 5–10 minutos.
+4. El APK queda en **Releases** (y también como *artifact* de la ejecución).
+
+**En tu ordenador** (necesitas Node 22, Java 21 y el SDK de Android):
+```bash
+npm install
+npx cap add android
+cp -r icono/res/. android/app/src/main/res/
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+El archivo resultante está en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Limitaciones
+
+- Es un APK de depuración, pensado para uso personal. Para publicarla en la Play Store haría falta una versión firmada (AAB).
+- Solo Android. No hay versión para iPhone.
 
 ---
 
