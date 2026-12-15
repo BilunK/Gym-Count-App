@@ -2,8 +2,7 @@
 
 App de Android para llevar el control de tus entrenamientos de gimnasio: planificas tu rutina de lunes a domingo, vas contando series durante el entreno, apuntas cómo te has sentido y sigues tu progreso. Todo es sencillo, rápido de usar con una mano y **se guarda solo en tu móvil**.
 
-<img width="1165" height="900" alt="1" src="https://github.com/user-attachments/assets/43a8e4c1-9b4d-4637-bb6c-a06cccf075ca" />
-
+> Hecho por Miguel Palarea García
 
 ## Qué aporta
 
@@ -53,12 +52,14 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
 - Cada ejercicio guarda su valor en la unidad que elijas (**kg**, **min**, etc.), y muestra tu marca actual comparada con la anterior (↑ ↓ =).
 - Al tocar un ejercicio ves su **historial de marcas**, puedes añadir una nueva, cambiarle el nombre y borrar cualquiera individualmente.
 - **Mantén pulsado** para seleccionar varios: puedes moverlos a otra carpeta o borrarlos con la papelera (con confirmación). Sin soltar, arrastra una tarjeta para reordenarla.
+- **Opciones de carpeta:** mantén pulsado el nombre de un músculo (arriba) para abrir un menú con el aviso de marcas sin actualizar, ordenar las marcas (A–Z, recientes o antiguas), seleccionarlas todas o borrar todas las de esa carpeta.
+- **Aviso de marcas sin actualizar:** actívalo en la carpeta y elige cada cuánto (días, semanas, meses o años). Si una marca lleva más tiempo sin un valor nuevo, aparece un punto del color del tema arriba a la derecha de su tarjeta. Cada marca tiene además una casilla en su detalle para activar o desactivar el aviso solo en ella.
 - Si borras un músculo, sus ejercicios pasan automáticamente a **Sin categoría**, una carpeta que solo aparece cuando tiene contenido.
 
 ### Progreso
 - Una frase resumen ("Llevas más días bien que mal") y la tendencia de tus últimos días.
 - Reparto de días buenos, regulares y malos, y media sobre 5.
-- Gráfica de línea con los últimos 14 días completados.
+- Gráfica de línea con los últimos 15 días completados. Desliza a izquierda o derecha para ver los días anteriores; los emojis del eje se quedan fijos.
 
 ### Guía
 - Se abre con el icono del cuaderno, a la izquierda del engranaje.
@@ -73,6 +74,7 @@ La navegación está en el menú de las tres rayas (arriba a la izquierda). El e
   - Músculos: renombrar, añadir, borrar, reordenar arrastrando el icono ≡ y elegir la imagen que sale de fondo en Entrenamiento. De base vienen pecho, espalda, pierna, hombro, bíceps, tríceps, core, glúteo, cardio, antebrazo y gemelo.
   - Unidades de medida: *reps*, *min* y *kg* de base; puedes añadir, renombrar, borrar y reordenar arrastrando. Las unidades también son las que eliges para las marcas.
   - Exportar e importar una copia de todos tus datos en un archivo `.txt`.
+  - Generar un informe en **PDF** legible con el resumen general, la evolución del ánimo, las series por músculo, tus marcas y el historial completo.
   - Borrar todos los datos (botón rojo con doble confirmación) para dejar la app de fábrica.
 
 ## Idiomas
@@ -85,11 +87,54 @@ Español, inglés, francés, alemán, portugués e italiano. La app usa el idiom
 2. Ábrelo. Android te pedirá permiso para instalar apps de fuera de la Play Store: acéptalo.
 3. Si aparece un aviso de Play Protect, pulsa **Instalar de todos modos**.
 
+**Al actualizar:** la app se firma siempre con la misma clave, así que puedes instalar cada versión nueva encima de la anterior sin perder tus datos. Solo si cambias o pierdes la clave de firma habría que desinstalar; por eso conviene exportar una copia antes en *Ajustes → Opciones avanzadas*.
+
 ## Privacidad y datos
 
 - No hay servidores, cuentas ni análisis de uso. Nada sale de tu móvil.
 - Los datos se guardan dentro de la app. Si la desinstalas o borras sus datos, se pierden; por eso existe la copia de seguridad en `.txt`.
-- La copia incluye rutina, historial, marcas, músculos y unidades. **No incluye la apariencia** (color, modo claro/oscuro, tamaño de letra), que se queda como la tengas en cada móvil.
+- La copia incluye rutina, historial, marcas, músculos, unidades y avisos de marcas. **No incluye la apariencia** (color, modo claro/oscuro, tamaño de letra), que se queda como la tengas en cada móvil.
 - El guardado es compacto: fechas como números, ejercicios repetidos guardados una sola vez y datos en listas sin nombres de campo. Ocupa unos 20 KB por cada año de entrenamiento (en torno a 90 bytes por día), así que años de historial caben de sobra.
+
+## Cómo está hecha
+
+- Toda la app es un único archivo, `www/index.html`, en HTML, CSS y JavaScript sin librerías.
+- Se empaqueta como app de Android con [Capacitor](https://capacitorjs.com/) 8 (plugins *Filesystem* y *Share* para exportar la copia).
+- La compilación del APK se hace en la nube con GitHub Actions (Node 22 y Java 21) y se publica en *Releases*.
+
+```
+.
+├── www/index.html                 La app completa
+├── icono/res/                     Iconos de Android
+├── firma/keystore.enc             Clave de firma cifrada (se crea sola)
+├── capacitor.config.json          Configuración de Capacitor
+├── package.json                   Dependencias
+└── .github/workflows/android.yml  Compilación automática del APK
+```
+
+## Compilar el APK
+
+**Con GitHub (sin instalar nada):**
+1. Sube estos archivos a un repositorio de tu cuenta.
+2. En **Settings → Secrets and variables → Actions** crea un secreto llamado `FIRMA_CLAVE` con una contraseña larga y guárdala en un lugar seguro. Protege la clave de firma de la app, que se genera sola en la primera compilación y se guarda cifrada en `firma/keystore.enc`.
+3. Entra en **Actions → Compilar APK → Run workflow**. Tarda unos 5–10 minutos.
+4. El APK queda en **Releases** (y también como *artifact* de la ejecución).
+
+**En tu ordenador** (necesitas Node 22, Java 21 y el SDK de Android):
+```bash
+npm install
+npx cap add android
+cp -r icono/res/. android/app/src/main/res/
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+El archivo resultante está en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Limitaciones
+
+- Es un APK de depuración, pensado para uso personal. Para publicarla en la Play Store haría falta una versión firmada (AAB).
+- Solo Android. No hay versión para iPhone.
+
+---
 
 Hecho por **Miguel Palarea García**
