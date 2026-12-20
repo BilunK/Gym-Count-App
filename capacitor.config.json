@@ -1,5 +1,7 @@
 {
-  "appId": "com.gymcount.app",
-  "appName": "Gym Count",
-  "webDir": "www"
+  "appId": "com.whispers.diary",
+  "appName": "Whispers of a Diary",
+  "webDir": "www",
+  "backgroundColor": "#503528",
+  "server": { "androidScheme": "https" }
 }

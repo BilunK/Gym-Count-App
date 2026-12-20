@@ -1,0 +1,16 @@
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'
+// Espejo de Maven Central: evita el error 429 (Too Many Requests) de repo.maven.apache.org en GitHub Actions
+def espejoMaven = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def usarEspejo = { repo ->
+    if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+        repo.url = espejoMaven
+    }
+}
+gradle.allprojects { project ->
+    project.buildscript.repositories.all(usarEspejo)
+    project.repositories.all(usarEspejo)
+}
